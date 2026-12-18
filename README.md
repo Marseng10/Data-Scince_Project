@@ -1,162 +1,115 @@
-# Analisis Pola dan Prediksi Magnitudo Gempa Bumi
+# Analisis Pola dan Prediksi Magnitudo Gempa Bumi (Periode 2000–2016 — Clean Seismic Stations)
 
-Proyek ini menganalisis karakteristik kejadian gempa bumi signifikan secara global dan mengembangkan model regresi untuk mengestimasi magnitudo berdasarkan karakteristik kejadian seismik yang telah tercatat. Analisis dilakukan menggunakan Python dan mengikuti kerangka kerja **CRISP-DM**.
+Proyek ini menganalisis karakteristik kejadian gempa bumi signifikan secara global dan mengembangkan model regresi untuk mengestimasi nilai `Magnitude` berdasarkan karakteristik lokasi, kedalaman hiposenter, dan jumlah stasiun seismik pencatat kedalaman (`Depth Seismic Stations`).
 
-> **Catatan:** Proyek ini merupakan estimasi retrospektif berdasarkan data gempa yang sudah tercatat, bukan sistem untuk meramalkan kapan atau di mana gempa akan terjadi dan bukan sistem peringatan dini (*early warning system*).
-
-## Ringkasan Proyek
-
-Dataset yang digunakan adalah **Significant Earthquakes, 1965–2016**, yang bersumber dari Kaggle / USGS Earthquake Database. Analisis difokuskan pada kejadian bertipe `Earthquake` dengan target prediksi berupa kolom `Magnitude`.
-
-Ruang lingkup pekerjaan meliputi:
-
-1. **Exploratory Data Analysis (EDA):** mengeksplorasi distribusi magnitudo dan kedalaman, pola kejadian berdasarkan waktu, persebaran episentrum, serta hubungan antarvariabel.
-2. **Data Understanding:** memeriksa struktur atribut, tipe data, missing values, duplikasi, nilai tidak valid, outlier, potensi bias, dan keterbatasan dataset.
-3. **Data Preparation:** melakukan pemilihan fitur, pembentukan atribut waktu, pembersihan data, pembagian data secara kronologis, serta preprocessing.
-4. **Modeling:** membandingkan `DummyRegressor`, `LinearRegression`, dan `Ridge Regression` dengan beberapa nilai alpha.
-5. **Evaluation:** mengevaluasi model menggunakan MAE, RMSE, dan R² pada data validasi dan pengujian.
-
-### Fitur dan Target
-
-| Jenis | Atribut |
-|---|---|
-| Fitur | `Latitude`, `Longitude`, `Depth`, `Depth Seismic Stations`, `Year`, `Month`, `Hour` |
-| Target | `Magnitude` |
-
-### Pembagian Data
-
-Data dibagi berdasarkan periode waktu untuk menghindari kebocoran informasi masa depan (*data leakage*).
-
-| Subset | Periode | Jumlah data |
-|---|---:|---:|
-| Training | 1965–2000 | 15.040 |
-| Validation | 2001–2010 | 5.176 |
-| Testing | 2011–2016 | 3.013 |
-| **Total** | **1965–2016** | **23.229** |
-
-### Hasil Utama
-
-Model yang dipilih berdasarkan evaluasi validasi adalah **Ridge Regression dengan alpha = 1,0**.
-
-| Evaluasi | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Validation | 0,2862 | 0,3793 | 0,1997 |
-| Testing | 0,3224 | 0,4413 | -0,0170 |
-
-Hasil pengujian menunjukkan bahwa kemampuan generalisasi model masih terbatas. Nilai R² testing yang negatif menunjukkan bahwa model belum mampu menjelaskan variasi magnitudo pada periode pengujian dengan baik. Model juga cenderung meremehkan magnitudo pada kejadian gempa sangat kuat.
-
-## Anggota Kelompok dan Kontribusi
-
-| No. | Nama | NIM | Kontribusi |
-|---:|---|---|---|
-| 1 | Lathiva Safina Almasea | 123240226 | Mengerjakan eksplorasi data (EDA), termasuk analisis distribusi magnitudo dan kedalaman, pola kejadian gempa berdasarkan waktu, persebaran geografis episentrum, serta visualisasi dan interpretasi hasil eksplorasi. |
-| 2 | Faiz Maulana B. | 123240249 | Mengerjakan Data Understanding, meliputi identifikasi sumber dan struktur dataset, pemeriksaan tipe data, missing values, duplikasi, nilai tidak valid, outlier, serta analisis kualitas dan keterbatasan data. |
-| 3 | M. Ahsan R. S. | 123240246 | Mengerjakan Data Preparation, meliputi pembersihan data, pembentukan fitur waktu, pemilihan fitur dan target, penanganan missing values, preprocessing, serta pembagian data secara kronologis menjadi training, validation, dan testing. |
-| 4 |  Karina Sulistya D | 123240227 | Mengerjakan pemodelan dan evaluasi, meliputi pembangunan serta perbandingan Dummy Regressor dan Ridge Regression, pemilihan parameter alpha berdasarkan data validasi, evaluasi MAE/RMSE/R², analisis kesalahan prediksi, dan penyusunan kesimpulan. |
-
-*Pembagian kontribusi di atas merupakan rancangan pembagian tugas yang disusun berdasarkan tahapan pekerjaan dalam notebook. Sesuaikan kembali apabila pelaksanaan tugas aktual setiap anggota berbeda.*
-
-## Sumber Data
-
-- **Nama dataset:** Significant Earthquakes, 1965–2016.
-- **Sumber yang dicantumkan pada notebook:** Kaggle / USGS Earthquake Database.
-- **Periode data:** 1965–2016.
-- **Cakupan:** kejadian gempa bumi signifikan global, dengan data yang digunakan dalam analisis dibatasi pada tipe kejadian `Earthquake` dan magnitudo signifikan (sekitar M ≥ 5,5).
-
-Pastikan file dataset CSV yang digunakan merupakan file yang sesuai dengan dataset tersebut. Notebook menggunakan nama file input `database.csv` pada bagian Data Understanding dan `database 2.csv` pada bagian EDA. Jika hanya memiliki satu file dataset, samakan nama file pada pemanggilan `pd.read_csv()` di notebook atau sediakan kedua file dengan isi yang sesuai.
-
-## Teknologi dan Library
-
-Proyek dikembangkan menggunakan Python dengan library berikut:
-
-- `pandas` — membaca, membersihkan, dan mengolah data.
-- `numpy` — komputasi numerik.
-- `matplotlib` dan `seaborn` — visualisasi data.
-- `scikit-learn` — preprocessing, pemodelan regresi, dan evaluasi.
-- `statsmodels` — analisis statistik.
-
-## Panduan Menjalankan Proyek
-
-### 1. Persiapan
-
-Pastikan Python telah terpasang. Disarankan menggunakan virtual environment agar dependensi proyek terisolasi.
-
-Clone repository:
-
-```bash
-git clone <URL_REPOSITORY>
-cd <NAMA_FOLDER_REPOSITORY>
-```
-
-Atau unduh repository sebagai ZIP, lalu ekstrak ke folder kerja.
-
-### 2. Siapkan Dataset
-
-Letakkan file dataset CSV di folder yang sama dengan notebook:
-
-```text
-nama-folder-proyek/
-├── AnalisisPoladanPrediksiMagnitudoGempaBumi_Lanjutan.ipynb
-├── database.csv
-└── database 2.csv
-```
-
-Nama file harus disesuaikan dengan nama yang dipanggil pada kode notebook. Saat ini notebook memanggil `database 2.csv` pada bagian EDA dan `database.csv` pada bagian Data Understanding.
-
-### 3. Buat Virtual Environment (Opsional)
-
-Windows:
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-macOS / Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 4. Instal Library
-
-Jalankan perintah berikut pada terminal:
-
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn statsmodels jupyter
-```
-
-### 5. Jalankan Notebook
-
-Dari folder proyek, jalankan:
-
-```bash
-jupyter notebook
-```
-
-Buka file `AnalisisPoladanPrediksiMagnitudoGempaBumi_Lanjutan.ipynb`, kemudian jalankan sel secara berurutan dari bagian awal hingga akhir (*Run All*).
-
-Alternatifnya, notebook dapat dibuka menggunakan Visual Studio Code dengan ekstensi Jupyter yang sudah terpasang.
-
-### 6. Periksa Hasil
-
-Notebook menghasilkan proses eksplorasi, pemeriksaan kualitas data, preprocessing, pelatihan model, evaluasi, dan visualisasi. Beberapa nama file keluaran yang ditulis oleh notebook antara lain:
-
-- `gempa_clean.csv`
-- `dataset_gempa_final.csv`
-- `gambar_u_korelasi_fitur_magnitude.png`
-
-Pastikan folder tempat notebook dijalankan memiliki izin untuk membaca dataset dan menyimpan file keluaran.
-
-## Catatan dan Keterbatasan
-
-1. Dataset hanya mencakup gempa signifikan pada periode 1965–2016 sehingga tidak mewakili seluruh aktivitas gempa, khususnya gempa bermagnitudo kecil.
-2. Atribut `Depth Seismic Stations` memiliki banyak nilai kosong, terutama pada periode historis. Penanganan missing value dilakukan melalui imputasi median yang dipelajari dari data training.
-3. Pembagian training, validation, dan testing dilakukan berdasarkan urutan tahun. Parameter preprocessing dipelajari dari training untuk menghindari *data leakage*.
-4. Hasil pengujian memperlihatkan bahwa model masih kesulitan mengestimasi gempa bermagnitudo sangat besar.
-5. Hasil proyek tidak boleh digunakan sebagai prediksi operasional kejadian gempa atau sebagai dasar sistem peringatan dini.
+> **Catatan Ruang Lingkup:** Model ini merupakan **estimasi retrospektif** berdasarkan kejadian gempa yang sudah tercatat dalam katalog seismik, **bukan** sistem peramalan waktu/lokasi gempa di masa mendatang dan **bukan** sistem peringatan dini (*early warning system*).
 
 ---
 
-**Dokumen proyek:** Analisis Pola dan Prediksi Magnitudo Gempa Bumi Berdasarkan Karakteristik Kejadian Seismik Global.
+## Latar Belakang Penyempurnaan Data (2000–2016 & Drop Missing)
+
+Pada eksperimen sebelumnya menggunakan seluruh katalog 1965–2016 (23.226 baris valid), sekitar **69,5% baris (16.146 data)** tidak memiliki nilai pada kolom `Depth Seismic Stations` (terutama pada era 1965–1999 dan perubahan pelaporan katalog tahun 2014–2016). Ketika nilai kosong sebanyak itu diimputasi menggunakan satu angka median konstan, sinyal dari fitur yang paling relevan menjadi tumpul sehingga model regresi hanya menghasilkan **Test R² = 0,0565** (5,65%).
+
+Pada versi final di folder ini dilakukan dua perbaikan metodologis utama:
+1. **Pembatasan periode ke tahun 2000–2016** (era jaringan instrumen seismik modern: 8.742 kejadian `Earthquake` valid).
+2. **Penghapusan (*drop*) baris dengan `Depth Seismic Stations` kosong** (1.746 baris *missing* dihapus, menyisakan **6.996 baris bersih** dengan `0` *missing value* tanpa nilai imputasi buatan).
+
+---
+
+## Fitur, Target, dan Pembagian Data
+
+### Fitur dan Target
+| Jenis | Atribut | Keterangan |
+| :--- | :--- | :--- |
+| **Fitur (`X`)** | `Latitude`, `Longitude`, `Depth`, `Depth Seismic Stations` | Seluruh fitur numerik, lengkap (`0` *missing*), distandardisasi dengan `StandardScaler` (*fit* hanya pada *training set*) |
+| **Target (`y`)** | `Magnitude` | Nilai magnitudo gempa kontinu (rentang 5,50 – 9,10) |
+| **Atribut Waktu** | `Date`, `Time`, `Year`, `Month`, `Hour` | Hanya digunakan untuk filter periode 2000–2016 dan visualisasi EDA (tidak masuk fitur model) |
+
+### Pembagian Data (*Random Split* — `random_state=42`)
+| Subset | Proporsi | Jumlah Data | Peran |
+| :--- | :---: | :---: | :--- |
+| **Training** | 70% | 4.897 | Melatih parameter `StandardScaler` dan kandidat model |
+| **Validation** | 15% | 1.049 | Membandingkan kandidat model & memilih *hyperparameter* terbaik (berdasarkan MAE) |
+| **Testing** | 15% | 1.050 | Evaluasi akhir satu kali secara objektif |
+| **Total** | **100%** | **6.996** | Kejadian `Earthquake` 2000–2016 dengan stasiun tercatat lengkap |
+
+---
+
+## Hasil Utama dan Perbandingan Eksperimen
+
+Kandidat model yang diuji meliputi `DummyRegressor (mean)`, `LinearRegression (OLS)`, dan `Ridge Regression` (`alpha` = 0.1, 1.0, 10.0, 100.0). Berdasarkan MAE terendah pada *validation set*, model terbaik yang terpilih adalah **`Ridge Regression (alpha=10.0)`**.
+
+### 1. Evaluasi Model Final (`Ridge Regression, alpha=10.0`)
+| Tahap Evaluasi | MAE | RMSE | R² |
+| :--- | :---: | :---: | :---: |
+| **Validation Set (n = 1.049)** | 0,2609 | 0,3663 | 0,2816 |
+| **Testing Set (n = 1.050)** | **0,2391** | **0,3282** | **0,2563** |
+| **Testing Baseline (`DummyRegressor`)** | 0,2895 | 0,3808 | -0,0014 |
+
+### 2. Perbandingan Sebelum vs Sesudah Pembatasan 2000–2016 & Drop Missing
+| Aspek / Metrik | Pendekatan Sebelumnya<br>*(1965–2016, Imputasi Median)* | Hasil Akhir Folder Ini<br>*(2000–2016, Drop Missing)* | Perubahan |
+| :--- | :---: | :---: | :---: |
+| **Jumlah Data Bersih** | 23.226 *(16.146 diimputasi)* | **6.996** *(0 missing)* | Data 100% observasi asli |
+| **Model Terpilih (Val)** | Linear Regression (OLS) | **Ridge Regression (`alpha=10.0`)** | — |
+| **Validation MAE / RMSE / R²** | 0,3038 / 0,4150 / 0,0726 | **0,2609 / 0,3663 / 0,2816** | R² Val naik +0,2090 |
+| **Testing MAE** | 0,3028 | **0,2391** | **Turun 21,0%** |
+| **Testing RMSE** | 0,4100 | **0,3282** | **Turun 20,0%** |
+| **Testing R²** | 0,0565 | **0,2563** | **Naik ~4,5× lipat** |
+| **Koef. `Depth Seismic Stations`** | +0,1032 | **+0,2586** | **Naik ~2,5× lipat** |
+
+### 3. Mengapa `Depth Seismic Stations` Paling Berpengaruh?
+Pada data bersih 2000–2016, `Depth Seismic Stations` memiliki korelasi Spearman tertinggi terhadap `Magnitude` (**r = 0,4352**) serta bobot koefisien terstandardisasi terbesar (**+0,2586**). Secara fisika seismologi, **bukan jumlah sensor yang menyebabkan magnitudo gempa membesar**, melainkan arah kausalitas observasionalnya terbalik (*reverse causality*):
+> **Gempa bermagnitudo besar $\rightarrow$ Energi gelombang seismik merambat jauh lebih luas $\rightarrow$ Lebih banyak stasiun seismik di seluruh dunia yang menangkap sinyalnya.**
+
+### 4. Keterbatasan (*Trade-off*)
+- **Cakupan efektif 2000–2013:** Karena >99% baris tahun 2014–2016 pada katalog mentah tidak mencantumkan nilai `Depth Seismic Stations`, proses *drop missing* menyisakan hanya 8 kejadian dari tahun 2014–2016.
+- **Sifat *post-event feature*:** Jumlah stasiun pencatat kedalaman baru diketahui setelah gelombang gempa selesai direkam jaringan sensor, sehingga model hanya ditujukan untuk analisis/estimasi katalog historis.
+- **Underestimation pada gempa ekstrem (M ≥ 7,0):** MAE pada kelompok M 5,5–5,9 sangat rendah (**0,1932**) dan pada M 6,0–6,9 sebesar (**0,2851**), tetapi pada M ≥ 7,0 meningkat menjadi (**1,0849**) karena kelangkaan sampel ekstrem (2,29% data uji) dan batas saturasi jumlah stasiun global.
+
+---
+
+## Struktur Berkas di Folder Ini
+
+```text
+Hasil_Akhir_2000_2016/
+├── Presentasi_Analisis_Prediksi_Magnitudo_Gempa_2000_2016.pptx    # Slide presentasi PowerPoint (15 slide 16:9 + Speaker Notes)
+├── Analisis_Pola_Prediksi_Magnitudo_Gempa_2000_2016_FINAL.ipynb   # Notebook lengkap (sudah dieksekusi + Markdown lengkap)
+├── README.md                                                      # Dokumentasi ringkasan hasil akhir
+├── dataset_gempa_final_2000_2016.csv                              # Dataset akhir siap modeling (6.996 baris × 5 kolom)
+├── gempa_clean_2000_2016.csv                                      # Dataset bersih beserta kolom datetime (6.996 baris × 6 kolom)
+├── gambar_z_kejadian_per_tahun.png                                # Grafik tren kejadian tahunan & kelengkapan stasiun
+├── gambar_x_histogram_magnitudo.png                               # Histogram distribusi target Magnitude (2000–2016)
+├── gambar_y_distribusi_kedalaman.png                              # Histogram distribusi Depth (2000–2016)
+├── gambar_w_sebaran_spasial.png                                   # Peta sebaran spasial episentrum gempa (2000–2016)
+├── gambar_v_depth_vs_magnitudo.png                                # Scatter plot Depth & Depth Seismic Stations vs Magnitude
+├── gambar_u_korelasi_fitur_magnitude.png                          # Bar chart korelasi Spearman fitur terhadap Magnitude
+├── gambar_korelasi_fitur_magnitude.png                            # Salinan bar chart korelasi Spearman fitur terhadap Magnitude
+├── gambar_heatmap_korelasi_antarfitur.png                         # Heatmap korelasi Spearman antar 4 fitur model
+├── gambar_perbandingan_model_validation.png                       # Perbandingan MAE & R² seluruh kandidat pada Validation Set
+├── gambar_koefisien_model_terpilih.png                            # Bobot koefisien terstandardisasi Ridge Regression (alpha=10.0)
+├── gambar_aktual_vs_prediksi_test.png                             # Scatter plot Magnitude Aktual vs Prediksi pada Testing Set
+├── gambar_analisis_residual_test.png                              # Plot Residual vs Prediksi & distribusi residual Testing Set
+└── gambar_mae_per_kategori_magnitudo.png                          # Bar chart MAE berdasarkan kelompok kategori Magnitude
+```
+
+---
+
+## Anggota Kelompok
+
+| No. | Nama | NIM |
+|---:|---|---|
+| 1 | Lathiva Safina Almasea | 123240226 |
+| 2 | Faiz Maulana B. | 123240249 |
+| 3 | M. Ahsan R. S. | 123240246 |
+| 4 | Karina Sulistya D | 123240227 |
+
+---
+
+## Cara Menjalankan Ulang Notebook
+
+1. Pastikan pustaka Python berikut sudah terpasang:
+   ```bash
+   pip install numpy pandas matplotlib seaborn scikit-learn statsmodels jupyter
+   ```
+2. Pastikan berkas `database.csv` berada di folder induk (`../database.csv`) atau salin ke dalam folder `Hasil_Akhir_2000_2016/`. Notebook sudah dilengkapi deteksi jalur otomatis (`database.csv` atau `../database.csv`).
+3. Buka `Analisis_Pola_Prediksi_Magnitudo_Gempa_2000_2016_FINAL.ipynb` melalui Jupyter Notebook atau VS Code, lalu jalankan seluruh sel secara berurutan (*Run All*).
